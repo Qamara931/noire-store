@@ -49,11 +49,11 @@ const cartTotal = () => state.cart.reduce((sum, item) => sum + (Number(state.pro
 
 function productCard(p, index) {
   return `<article class="product-card" style="--delay:${index * 70}ms">
-    <button class="product-image" data-product="${escapeHtml(p.id)}" aria-label="${escapeHtml(productName(p))}">
+    <div class="product-frame"><button class="product-image" data-product="${escapeHtml(p.id)}" aria-label="${escapeHtml(productName(p))}">
       <img src="${escapeHtml(p.image_url || "")}" alt="${escapeHtml(productName(p))}" loading="lazy" onerror="this.style.opacity='.15'">
       ${p.featured ? `<span class="product-tag">${isAr() ? "اختيارنا" : "CURATED"}</span>` : ""}
-      <span class="quick-add">${t("add")} <span aria-hidden="true">＋</span></span>
-    </button>
+      </button>
+    <button class="quick-add" data-add="${escapeHtml(p.id)}">${t("add")}</button></div>
     <div class="product-meta"><div><p class="product-category">${escapeHtml(productCategory(p) || "")}</p><h3>${escapeHtml(productName(p))}</h3></div><p class="price">${money(p.price, p.currency)}</p></div>
   </article>`;
 }
@@ -80,15 +80,17 @@ function render() {
     ${!config.supabaseReady ? `<div class="preview-notice"><span>ⓘ</span> ${t("configWarning")}</div>` : ""}
     <main>
       <section class="hero">
-        <div class="hero-copy"><p class="eyebrow"><span></span>${t("heroEyebrow")}</p><h1>${t("heroTitle")}</h1><p class="hero-text">${t("heroText")}</p><a class="primary-button" href="#collection">${t("shopNow")} <span>↗</span></a><div class="hero-note"><span>01 — 06</span><i></i>${isAr() ? "أساسيات مختارة" : "THE CONSIDERED EDIT"}</div></div>
-        <div class="hero-visual"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=90" alt="NOIRÉ editorial fashion collection"><div class="hero-stamp">LESS<br>NOISE.<br><i>MORE</i><br>MEANING.</div><div class="image-caption">${isAr() ? "المجموعة 01 / خريف وشتاء" : "COLLECTION 01 / AUTUMN WINTER"}</div></div>
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90" alt="">
+        <div class="hero-copy"><h1>${t("heroTitle")}</h1><p class="hero-text">${t("heroText")}</p><a class="primary-button" href="#collection">${t("shopNow")}</a></div>
+        <div class="hero-word" aria-hidden="true">NOIRÉ</div>
       </section>
-      <section class="trust-strip"><span>✳ ${isAr() ? "تصميم مدروس" : "CONSIDERED DESIGN"}</span><span>✳ ${isAr() ? "قطع متعددة الاستخدام" : "VERSATILE ESSENTIALS"}</span><span>✳ ${isAr() ? "أسلوب يدوم" : "MADE FOR REPEAT WEAR"}</span></section>
-      <section class="collection section-wrap" id="collection"><div class="section-heading"><div><p class="eyebrow">${t("collection")}</p><h2>${t("collectionTitle")}</h2></div><label class="search-box"><span>⌕</span><input id="productSearch" value="${escapeHtml(state.query)}" placeholder="${t("search")}" aria-label="${t("search")}"></label></div>
+      <div class="trust-strip">${(isAr() ? ["تصميم مدروس","قطع متعددة الاستخدام","أسلوب يدوم"] : ["Considered design","Versatile essentials","Made for repeat wear"]).map(x => `<span>${x}</span>`).join("")}</div>
+      <section class="category-tiles">${categories.slice(1).map(c => { const item = state.products.find(p => productCategory(p) === categoryMap[c]); return item ? `<button class="tile" data-tile="${c}"><img src="${escapeHtml(item.image_url || "")}" alt="" loading="lazy"><span>${categoryMap[c]}</span></button>` : ""; }).join("")}</section>
+      <section class="collection section-wrap" id="collection"><div class="section-heading"><div><h2>${t("collectionTitle")}</h2></div><label class="search-box"><span>⌕</span><input id="productSearch" value="${escapeHtml(state.query)}" placeholder="${t("search")}" aria-label="${t("search")}"></label></div>
         <div class="filter-row">${categories.map(c => `<button class="filter-chip ${state.category === c ? "active" : ""}" data-category="${c}">${categoryMap[c]}</button>`).join("")}</div>
         <div class="product-grid">${filtered.map(productCard).join("") || `<p class="empty-products">${t("noProducts")}</p>`}</div>
       </section>
-      <section class="story-section" id="story"><div class="story-image"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85" alt="NOIRÉ editorial style" loading="lazy"></div><div class="story-copy"><p class="eyebrow">${t("storyEyebrow")}</p><h2>${t("storyTitle")}</h2><p>${t("storyText")}</p><span class="signature">NOIRÉ — ${isAr() ? "منذ 2026" : "EST. 2026"}</span></div></section>
+      <section class="story-section" id="story"><div class="story-image"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85" alt="NOIRÉ editorial style" loading="lazy"></div><div class="story-copy"><h2>${t("storyTitle")}</h2><p>${t("storyText")}</p><span class="signature">NOIRÉ — ${isAr() ? "منذ 2026" : "EST. 2026"}</span></div></section>
     </main>
     <footer><a class="wordmark footer-mark" href="#">NOIRÉ<span>®</span></a><p>${t("footer")}</p><small>© ${new Date().getFullYear()} NOIRÉ. ${isAr() ? "جميع الحقوق محفوظة." : "All rights reserved."}</small><p class="demo-disclaimer">${t("demo")}</p></footer>
     <div class="overlay ${state.cartOpen || state.selectedProduct || state.checkoutOpen ? "visible" : ""}" id="overlay"></div>
@@ -138,6 +140,8 @@ function bindEvents() {
     const input = document.querySelector("#productSearch"); input.focus(); input.setSelectionRange(pos, pos); input.value = inputValue;
   });
   document.querySelectorAll("[data-product]").forEach(b => b.addEventListener("click", () => { state.selectedProduct = state.products.find(p => p.id === b.dataset.product); render(); }));
+  document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => { addToCart(b.dataset.add); state.cartOpen = true; render(); }));
+  document.querySelectorAll("[data-tile]").forEach(b => b.addEventListener("click", () => { state.category = b.dataset.tile; render(); document.querySelector("#collection").scrollIntoView(); }));
   document.querySelector("#closeProduct")?.addEventListener("click", () => { state.selectedProduct = null; render(); });
   document.querySelector("#modalAdd")?.addEventListener("click", () => { addToCart(state.selectedProduct.id); state.selectedProduct = null; state.cartOpen = true; render(); });
   document.querySelectorAll("[data-qty]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.qty, Number(b.dataset.change))));
@@ -197,6 +201,11 @@ async function submitOrder(event) {
     showToast(t("orderFailed"));
   }
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !(state.cartOpen || state.selectedProduct || state.checkoutOpen)) return;
+  state.cartOpen = false; state.selectedProduct = null; state.checkoutOpen = false; render();
+});
 
 async function init() {
   if (config.supabaseReady) {
