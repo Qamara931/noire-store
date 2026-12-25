@@ -77,7 +77,6 @@ function render() {
       <a class="wordmark" href="#" aria-label="NOIRÉ home">NOIRÉ<span>®</span></a>
       <div class="header-actions"><button class="language-switch" id="languageToggle">${isAr() ? "EN" : "ع"} <span>⌄</span></button><button class="bag-button" id="openCart">${t("cart")} <span class="bag-count">${cartCount()}</span></button></div>
     </header>
-    ${!config.supabaseReady ? `<div class="preview-notice"><span>ⓘ</span> ${t("configWarning")}</div>` : ""}
     <main>
       <section class="hero">
         <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90" alt="">
